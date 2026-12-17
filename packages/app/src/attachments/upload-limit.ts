@@ -26,6 +26,11 @@ export function parseFileUploadMaxMb(value: unknown): number | null {
   );
 }
 
+/** The limit a committed field edit lands on: the clamped input, or the saved limit when it is blank or invalid. */
+export function resolveCommittedUploadLimitMb(text: string, savedMb: number): number {
+  return parseFileUploadMaxMb(text) ?? savedMb;
+}
+
 /** The limit the composer and terminal enforce, in bytes, with the label its error shows. */
 export interface FileUploadLimit {
   maxBytes: number;

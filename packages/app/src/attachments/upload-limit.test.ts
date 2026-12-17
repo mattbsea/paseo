@@ -5,6 +5,7 @@ import {
   MIN_FILE_UPLOAD_MAX_MB,
   fileUploadLimitFromMb,
   parseFileUploadMaxMb,
+  resolveCommittedUploadLimitMb,
 } from "./upload-limit";
 
 describe("parseFileUploadMaxMb", () => {
@@ -39,5 +40,18 @@ describe("fileUploadLimitFromMb", () => {
 
   it("defaults to the historical 50 MB", () => {
     expect(DEFAULT_FILE_UPLOAD_LIMIT).toEqual({ maxBytes: 50 * 1024 * 1024, label: "50MB" });
+  });
+});
+
+describe("resolveCommittedUploadLimitMb", () => {
+  it("commits the clamped value the field should show", () => {
+    expect(resolveCommittedUploadLimitMb("2048", 50)).toBe(1024);
+    expect(resolveCommittedUploadLimitMb("0", 50)).toBe(1);
+    expect(resolveCommittedUploadLimitMb("300", 50)).toBe(300);
+  });
+
+  it("restores the saved value for blank or invalid text", () => {
+    expect(resolveCommittedUploadLimitMb("", 80)).toBe(80);
+    expect(resolveCommittedUploadLimitMb("abc", 80)).toBe(80);
   });
 });

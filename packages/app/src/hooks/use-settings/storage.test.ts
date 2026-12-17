@@ -937,6 +937,34 @@ describe("fileUploadMaxMb", () => {
   });
 });
 
+describe("saving fileUploadMaxMb", () => {
+  it("stores a value above the cap as the cap", async () => {
+    const storage = createInMemoryKeyValueStorage({});
+    const deps = makeDeps({ storage });
+    const queryClient = new QueryClient();
+
+    await saveAppSettings({ queryClient, deps, updates: { fileUploadMaxMb: 2048 } });
+
+    expect((await loadAppSettingsFromStorage(deps)).fileUploadMaxMb).toBe(1024);
+    expect(JSON.parse((await storage.getItem(APP_SETTINGS_KEY)) ?? "{}").fileUploadMaxMb).toBe(
+      1024,
+    );
+    expect(
+      queryClient.getQueryData<Awaited<ReturnType<typeof loadAppSettingsFromStorage>>>(
+        APP_SETTINGS_QUERY_KEY,
+      )?.fileUploadMaxMb,
+    ).toBe(1024);
+  });
+
+  it("keeps the saved value when the write is not a number", async () => {
+    const deps = makeDeps({ storage: createInMemoryKeyValueStorage({}) });
+    const queryClient = new QueryClient();
+    await saveAppSettings({ queryClient, deps, updates: { fileUploadMaxMb: 300 } });
+    await saveAppSettings({ queryClient, deps, updates: { fileUploadMaxMb: Number.NaN } });
+    expect((await loadAppSettingsFromStorage(deps)).fileUploadMaxMb).toBe(300);
+  });
+});
+
 describe("parseTerminalScrollbackLines", () => {
   it("clamps negative values to the minimum and rejects non-numeric strings", () => {
     expect(parseTerminalScrollbackLines("-10")).toBe(0);

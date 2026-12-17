@@ -42,6 +42,7 @@ import {
   DEFAULT_FILE_UPLOAD_MAX_MB,
   MAX_FILE_UPLOAD_MAX_MB,
   MIN_FILE_UPLOAD_MAX_MB,
+  parseFileUploadMaxMb,
 } from "@/attachments/upload-limit";
 import { APP_SETTINGS_KEY, LEGACY_SETTINGS_KEY } from "./keys";
 import { migrateAppSettings } from "./migrations";
@@ -420,6 +421,10 @@ export async function saveAppSettings(input: {
   const current = normalizeAppSettings(storedCurrent);
   const updates = typeof input.updates === "function" ? input.updates(current) : input.updates;
   const merged = { ...current, ...updates };
+  if (updates.fileUploadMaxMb !== undefined) {
+    merged.fileUploadMaxMb =
+      parseFileUploadMaxMb(updates.fileUploadMaxMb) ?? current.fileUploadMaxMb;
+  }
   const next =
     merged.theme === PLUGIN_THEME_PREFERENCE ? merged : { ...merged, pluginThemeSnapshot: null };
   input.queryClient.setQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY, next);

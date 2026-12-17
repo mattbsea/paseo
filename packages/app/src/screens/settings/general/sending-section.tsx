@@ -6,7 +6,7 @@ import { FormTextInput } from "@/components/ui/form-field";
 import {
   MAX_FILE_UPLOAD_MAX_MB,
   MIN_FILE_UPLOAD_MAX_MB,
-  parseFileUploadMaxMb,
+  resolveCommittedUploadLimitMb,
 } from "@/attachments/upload-limit";
 import { useAppSettings, type SendShortcut, type SendBehavior } from "@/hooks/use-settings";
 import { useHardwareKeyboardPresent, supportsConfigurableComposerSendKeys } from "@/keyboard";
@@ -47,9 +47,12 @@ export function SendingSection() {
   const changeUploadLimitText = useCallback((value: string) => {
     setUploadLimitValue(value.replace(/[^\d]/g, ""));
   }, []);
+  // FormTextInput only reads initialValue on mount, so remount it to show the committed value.
+  const [uploadLimitFieldKey, setUploadLimitFieldKey] = useState(0);
   const commitUploadLimit = useCallback(() => {
-    const next = parseFileUploadMaxMb(uploadLimitValue) ?? settings.fileUploadMaxMb;
+    const next = resolveCommittedUploadLimitMb(uploadLimitValue, settings.fileUploadMaxMb);
     setUploadLimitValue(String(next));
+    setUploadLimitFieldKey((key) => key + 1);
     if (next !== settings.fileUploadMaxMb) {
       void updateSettings({ fileUploadMaxMb: next });
     }
@@ -88,6 +91,7 @@ export function SendingSection() {
           })}
         >
           <FormTextInput
+            key={uploadLimitFieldKey}
             initialValue={uploadLimitValue}
             onChangeText={changeUploadLimitText}
             onBlur={commitUploadLimit}
