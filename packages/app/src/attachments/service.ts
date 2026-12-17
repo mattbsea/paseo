@@ -11,7 +11,7 @@ import type {
   SaveAttachmentInput,
 } from "@/attachments/types";
 import { defaultWorkspaceFileCache } from "@/attachments/workspace-file-cache";
-import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
+import { loadFileUploadLimit } from "@/attachments/load-upload-limit";
 import { i18n } from "@/i18n/i18next";
 
 const activePersistence = new Set<Promise<AttachmentMetadata>>();
@@ -235,8 +235,9 @@ export async function uploadImageAttachments(input: {
         });
         continue;
       }
-      if (bytes.byteLength > FILE_UPLOAD_MAX_BYTES) {
-        throw new Error(i18n.t("composer.errors.fileTooLarge", { size: "50MB", fileName }));
+      const limit = await loadFileUploadLimit();
+      if (bytes.byteLength > limit.maxBytes) {
+        throw new Error(i18n.t("composer.errors.fileTooLarge", { size: limit.label, fileName }));
       }
       const response = await input.client.uploadFile({
         fileName,

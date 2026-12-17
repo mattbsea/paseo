@@ -907,6 +907,36 @@ describe("saveAppSettings", () => {
   });
 });
 
+describe("fileUploadMaxMb", () => {
+  it("defaults to 50 when absent and keeps a stored value", async () => {
+    const empty = makeDeps({ storage: createInMemoryKeyValueStorage({}) });
+    expect((await loadAppSettingsFromStorage(empty)).fileUploadMaxMb).toBe(50);
+
+    const stored = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ fileUploadMaxMb: 300 }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(stored)).fileUploadMaxMb).toBe(300);
+  });
+
+  it("clamps an out-of-range stored value and falls back on garbage", async () => {
+    const huge = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ fileUploadMaxMb: 10_000_000 }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(huge)).fileUploadMaxMb).toBe(1024);
+
+    const garbage = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ fileUploadMaxMb: "lots" }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(garbage)).fileUploadMaxMb).toBe(50);
+  });
+});
+
 describe("parseTerminalScrollbackLines", () => {
   it("clamps negative values to the minimum and rejects non-numeric strings", () => {
     expect(parseTerminalScrollbackLines("-10")).toBe(0);

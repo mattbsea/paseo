@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
+import { DEFAULT_FILE_UPLOAD_LIMIT } from "@/attachments/upload-limit";
 import { TerminalFilePasteQueue, type TerminalFile, type TerminalFilePasteTarget } from "./index";
 
 function deferred<T>() {
@@ -128,7 +128,7 @@ describe("terminal file paste queue", () => {
     const { queue, host, events } = createQueue();
     const oversized = {
       ...file("big.png"),
-      bytes: new Uint8Array(FILE_UPLOAD_MAX_BYTES + 1),
+      bytes: new Uint8Array(DEFAULT_FILE_UPLOAD_LIMIT.maxBytes + 1),
     };
 
     queue.add(Promise.reject(new Error("unreadable")), host);

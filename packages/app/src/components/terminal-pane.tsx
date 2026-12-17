@@ -383,7 +383,7 @@ export function TerminalPane({
   const reportFilePasteFailure = useStableEvent((error: unknown) => {
     const reason =
       error instanceof TerminalFileTooLargeError
-        ? t("composer.errors.fileTooLarge", { size: "50MB", fileName: error.fileName })
+        ? t("composer.errors.fileTooLarge", { size: error.limitLabel, fileName: error.fileName })
         : toErrorMessage(error);
     toast.error(t("workspace.terminal.pasteFileFailed", { reason }));
   });

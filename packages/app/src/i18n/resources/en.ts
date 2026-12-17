@@ -3188,6 +3188,12 @@ export const en = {
           external: "External browser",
         },
       },
+      fileUploadLimit: {
+        label: "Maximum file upload size (MB)",
+        description:
+          "Largest file you can attach or paste, from {{min}} to {{max}} MB. The whole file is held in memory while it uploads.",
+        accessibilityLabel: "Maximum file upload size in megabytes",
+      },
       terminalScrollback: {
         label: "Terminal scrollback",
         description: "Lines kept in the built-in terminal buffer",

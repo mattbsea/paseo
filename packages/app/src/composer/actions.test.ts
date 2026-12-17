@@ -1383,7 +1383,8 @@ describe("file upload preparation", () => {
     });
     expect(sent).toEqual([]);
     resolveRead(new Uint8Array([1, 2]));
-    await Promise.resolve();
+    // The limit is read from storage after the bytes arrive, which takes more than one microtask.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(sent).toEqual(["sample.bin"]);
     expect(completed).toBe(false);
     const file = {

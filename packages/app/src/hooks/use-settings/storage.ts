@@ -38,6 +38,11 @@ import {
   type ThemePreference,
 } from "@/styles/theme";
 import { z } from "zod";
+import {
+  DEFAULT_FILE_UPLOAD_MAX_MB,
+  MAX_FILE_UPLOAD_MAX_MB,
+  MIN_FILE_UPLOAD_MAX_MB,
+} from "@/attachments/upload-limit";
 import { APP_SETTINGS_KEY, LEGACY_SETTINGS_KEY } from "./keys";
 import { migrateAppSettings } from "./migrations";
 
@@ -103,6 +108,8 @@ export interface AppSettings {
   sendBehavior: SendBehavior;
   serviceUrlBehavior: ServiceUrlBehavior;
   terminalScrollbackLines: number;
+  /** Largest file the composer and terminal upload, in MB. */
+  fileUploadMaxMb: number;
   uiFontFamily: string; // "" = platform default UI stack
   monoFontFamily: string; // "" = platform default mono stack
   uiBaseFontSize: number; // clamped px, platform default 14 or 15
@@ -168,6 +175,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sendBehavior: "steer",
   serviceUrlBehavior: "ask",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
+  fileUploadMaxMb: DEFAULT_FILE_UPLOAD_MAX_MB,
   uiFontFamily: "",
   monoFontFamily: "",
   uiBaseFontSize: DEFAULT_UI_BASE_FONT_SIZE,
@@ -256,6 +264,9 @@ const StoredAppSettingsSchema = z
       MIN_TERMINAL_SCROLLBACK_LINES,
       MAX_TERMINAL_SCROLLBACK_LINES,
     ).catch(DEFAULT_TERMINAL_SCROLLBACK_LINES),
+    fileUploadMaxMb: clampedNumber(MIN_FILE_UPLOAD_MAX_MB, MAX_FILE_UPLOAD_MAX_MB).catch(
+      DEFAULT_FILE_UPLOAD_MAX_MB,
+    ),
     uiFontFamily: sanitizedFontFamily().catch(""),
     monoFontFamily: sanitizedFontFamily().catch(""),
     uiBaseFontSize: clampedNumber(MIN_UI_BASE_FONT_SIZE, MAX_UI_BASE_FONT_SIZE)

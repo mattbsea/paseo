@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { APP_SETTINGS_KEY } from "@/hooks/use-settings/keys";
 import { type PickedFileAccess, selectedFileFromPickerAsset } from "./use-file-picker";
 
 const LIMIT = 50 * 1024 * 1024;
@@ -65,5 +67,23 @@ describe("native document picker files", () => {
       new Uint8Array([1, 2, 3]),
     );
     expect(files.reads).toEqual(["file:///cache/video.mp4"]);
+  });
+});
+
+describe("configured upload limit", () => {
+  it("applies the limit saved in Settings and names it in the error", async () => {
+    await AsyncStorage.setItem(APP_SETTINGS_KEY, JSON.stringify({ fileUploadMaxMb: 200 }));
+    try {
+      const allowed = fakeFiles(0);
+      await expect(
+        pick({ size: 150 * 1024 * 1024, files: allowed }).readBytes(),
+      ).resolves.toBeDefined();
+
+      await expect(
+        pick({ size: 200 * 1024 * 1024 + 1, files: fakeFiles(0) }).readBytes(),
+      ).rejects.toThrow("video.mp4 is too large (max 200MB)");
+    } finally {
+      await AsyncStorage.removeItem(APP_SETTINGS_KEY);
+    }
   });
 });

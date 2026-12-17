@@ -1,6 +1,13 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { SettingsCard, SettingsSection, SettingsSelect } from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection, SettingsSelect } from "@/components/settings";
+import { FormTextInput } from "@/components/ui/form-field";
+import {
+  MAX_FILE_UPLOAD_MAX_MB,
+  MIN_FILE_UPLOAD_MAX_MB,
+  parseFileUploadMaxMb,
+} from "@/attachments/upload-limit";
 import { useAppSettings, type SendShortcut, type SendBehavior } from "@/hooks/use-settings";
 import { useHardwareKeyboardPresent, supportsConfigurableComposerSendKeys } from "@/keyboard";
 import { getShortcutOs } from "@/utils/shortcut-platform";
@@ -36,6 +43,20 @@ export function SendingSection() {
     (sendShortcut: SendShortcut) => void updateSettings({ sendShortcut }),
     [updateSettings],
   );
+  const [uploadLimitValue, setUploadLimitValue] = useState(String(settings.fileUploadMaxMb));
+  const changeUploadLimitText = useCallback((value: string) => {
+    setUploadLimitValue(value.replace(/[^\d]/g, ""));
+  }, []);
+  const commitUploadLimit = useCallback(() => {
+    const next = parseFileUploadMaxMb(uploadLimitValue) ?? settings.fileUploadMaxMb;
+    setUploadLimitValue(String(next));
+    if (next !== settings.fileUploadMaxMb) {
+      void updateSettings({ fileUploadMaxMb: next });
+    }
+  }, [uploadLimitValue, settings.fileUploadMaxMb, updateSettings]);
+  useEffect(() => {
+    setUploadLimitValue(String(settings.fileUploadMaxMb));
+  }, [settings.fileUploadMaxMb]);
   return (
     <SettingsSection title={t("settings.general.sending")}>
       <SettingsCard>
@@ -59,7 +80,36 @@ export function SendingSection() {
           options={options}
           onValueChange={change}
         />
+        <SettingsRow
+          label={t("settings.general.fileUploadLimit.label")}
+          hint={t("settings.general.fileUploadLimit.description", {
+            min: MIN_FILE_UPLOAD_MAX_MB,
+            max: MAX_FILE_UPLOAD_MAX_MB,
+          })}
+        >
+          <FormTextInput
+            initialValue={uploadLimitValue}
+            onChangeText={changeUploadLimitText}
+            onBlur={commitUploadLimit}
+            onSubmitEditing={commitUploadLimit}
+            keyboardType="number-pad"
+            inputMode="numeric"
+            selectTextOnFocus
+            frameStyle={styles.limitFrame}
+            inputStyle={styles.limitInput}
+            accessibilityLabel={t("settings.general.fileUploadLimit.accessibilityLabel")}
+          />
+        </SettingsRow>
       </SettingsCard>
     </SettingsSection>
   );
 }
+
+const styles = StyleSheet.create({
+  limitFrame: {
+    width: 112,
+  },
+  limitInput: {
+    textAlign: "right",
+  },
+});

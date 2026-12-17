@@ -4,7 +4,7 @@ import { File } from "expo-file-system";
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";
 import { isWeb } from "@/constants/platform";
 import { getMimeTypeFromPath } from "@/attachments/file-types";
-import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
+import { loadFileUploadLimit } from "@/attachments/load-upload-limit";
 import { i18n } from "@/i18n/i18next";
 import {
   readDesktopFileBytes,
@@ -110,9 +110,10 @@ export function selectedFileFromPickerAsset(input: {
       // Android File.bytes() holds the whole file in the Java heap, so an oversized file must be
       // rejected before it is read. The picker reports no size on Android when the provider has
       // none, and 0 on iOS when it cannot stat the file, so fall back to the cached copy.
-      if ((asset.size || files.size(asset.uri)) > FILE_UPLOAD_MAX_BYTES) {
+      const limit = await loadFileUploadLimit();
+      if ((asset.size || files.size(asset.uri)) > limit.maxBytes) {
         throw new Error(
-          i18n.t("composer.errors.fileTooLarge", { size: "50MB", fileName: asset.name }),
+          i18n.t("composer.errors.fileTooLarge", { size: limit.label, fileName: asset.name }),
         );
       }
       return files.bytes(asset.uri);
